@@ -1,0 +1,245 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(AGENT)
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ownedContacts  Contact[]  @relation("ContactOwner")
+  ownedDeals     Deal[]     @relation("DealOwner")
+  assignedTasks  Task[]     @relation("TaskAssignee")
+  activities     Activity[]
+  uploadedDocs   Document[]
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  AGENT
+}
+
+model Contact {
+  id        String        @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String?
+  phone     String?
+  position  String?
+  status    ContactStatus @default(LEAD)
+  companyId String?
+  ownerId   String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  company    Company?          @relation(fields: [companyId], references: [id])
+  owner      User              @relation("ContactOwner", fields: [ownerId], references: [id])
+  deals      Deal[]
+  tasks      Task[]
+  activities Activity[]
+  documents  ContactDocument[]
+  notes      Note[]
+}
+
+enum ContactStatus {
+  LEAD
+  ACTIVE
+  INACTIVE
+  CUSTOMER
+}
+
+model Company {
+  id        String       @id @default(cuid())
+  name      String
+  industry  String?
+  website   String?
+  phone     String?
+  email     String?
+  address   String?
+  size      CompanySize?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  contacts  Contact[]
+  deals     Deal[]
+  documents CompanyDocument[]
+  notes     Note[]
+}
+
+enum CompanySize {
+  STARTUP
+  SMALL
+  MEDIUM
+  LARGE
+  ENTERPRISE
+}
+
+model Deal {
+  id          String    @id @default(cuid())
+  title       String
+  value       Float     @default(0)
+  stage       DealStage @default(LEAD)
+  probability Int       @default(10)
+  closeDate   DateTime?
+  contactId   String?
+  companyId   String?
+  ownerId     String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  contact    Contact?      @relation(fields: [contactId], references: [id])
+  company    Company?      @relation(fields: [companyId], references: [id])
+  owner      User          @relation("DealOwner", fields: [ownerId], references: [id])
+  tasks      Task[]
+  activities Activity[]
+  documents  DealDocument[]
+  notes      Note[]
+}
+
+enum DealStage {
+  LEAD
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  dueDate     DateTime?
+  priority    Priority   @default(MEDIUM)
+  status      TaskStatus @default(PENDING)
+  contactId   String?
+  dealId      String?
+  assigneeId  String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  contact  Contact? @relation(fields: [contactId], references: [id])
+  deal     Deal?    @relation(fields: [dealId], references: [id])
+  assignee User     @relation("TaskAssignee", fields: [assigneeId], references: [id])
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  type        ActivityType
+  subject     String
+  description String?
+  date        DateTime     @default(now())
+  contactId   String?
+  dealId      String?
+  userId      String
+  createdAt   DateTime     @default(now())
+
+  contact Contact?  @relation(fields: [contactId], references: [id])
+  deal    Deal?     @relation(fields: [dealId], references: [id])
+  user    User      @relation(fields: [userId], references: [id])
+}
+
+enum ActivityType {
+  CALL
+  EMAIL
+  MEETING
+  NOTE
+  TASK
+}
+
+model Document {
+  id           String           @id @default(cuid())
+  name         String
+  originalName String
+  mimeType     String
+  size         Int
+  path         String
+  content      String?
+  category     DocumentCategory @default(OTHER)
+  uploadedById String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  uploadedBy User              @relation(fields: [uploadedById], references: [id])
+  contacts   ContactDocument[]
+  companies  CompanyDocument[]
+  deals      DealDocument[]
+}
+
+enum DocumentCategory {
+  CONTRACT
+  PROPOSAL
+  INVOICE
+  PRESENTATION
+  REPORT
+  OTHER
+}
+
+model ContactDocument {
+  contactId  String
+  documentId String
+
+  contact  Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([contactId, documentId])
+}
+
+model CompanyDocument {
+  companyId  String
+  documentId String
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, documentId])
+}
+
+model DealDocument {
+  dealId     String
+  documentId String
+
+  deal     Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([dealId, documentId])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  content   String
+  contactId String?
+  companyId String?
+  dealId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contact Contact? @relation(fields: [contactId], references: [id])
+  company Company? @relation(fields: [companyId], references: [id])
+  deal    Deal?    @relation(fields: [dealId], references: [id])
+}
