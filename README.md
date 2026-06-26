@@ -1,4 +1,4 @@
-# Quoota CRM
+# Blawi CRM
 
 A production-ready CRM (Customer Relationship Management) application built with Next.js 16, Prisma 7, and SQLite. Designed as a complete, deployable system for managing contacts, companies, deals, tasks, and documents.
 
@@ -42,8 +42,8 @@ A production-ready CRM (Customer Relationship Management) application built with
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/quoota-crm.git
-cd quoota-crm
+git clone https://github.com/your-username/blawi-crm.git
+cd blawi-crm
 
 # Install dependencies
 npm install

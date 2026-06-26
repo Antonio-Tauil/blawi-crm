@@ -218,7 +218,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             className="text-white font-semibold tracking-tight"
             style={{ fontSize: '1.125rem', letterSpacing: '-0.015em', fontFamily: 'var(--font-geist-sans, system-ui)' }}
           >
-            Quoota CRM
+            Blawi CRM
           </span>
         </div>
 

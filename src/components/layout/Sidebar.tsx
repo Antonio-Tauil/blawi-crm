@@ -45,7 +45,7 @@ export default function Sidebar() {
           className="text-white font-semibold tracking-tight"
           style={{ fontSize: '1.0625rem', letterSpacing: '-0.01em' }}
         >
-          Quoota CRM
+          Blawi CRM
         </span>
       </div>
 

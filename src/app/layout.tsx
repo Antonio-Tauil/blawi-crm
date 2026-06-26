@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NexusCRM - Customer Relationship Manager",
+  title: "Blawi CRM - Customer Relationship Manager",
   description: "A modern CRM for managing customers, deals, and documents",
 };
 

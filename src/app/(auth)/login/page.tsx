@@ -58,7 +58,7 @@ export default function LoginPage() {
           </svg>
         </div>
         <span className="font-semibold text-gray-900" style={{ fontSize: '1rem', letterSpacing: '-0.01em' }}>
-          Quoota CRM
+          Blawi CRM
         </span>
       </div>
 

@@ -4,8 +4,8 @@ import Header from '@/components/layout/Header'
 
 export const metadata: Metadata = {
   title: {
-    template: '%s — Quoota CRM',
-    default: 'Quoota CRM',
+    template: '%s — Blawi CRM',
+    default: 'Blawi CRM',
   },
 }
 
